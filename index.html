@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Social Vibes</title>
+  <link rel="stylesheet" href="style (1).css">
+</head>
+<body>
+
+  <div class="container" id="loginBox">
+    <h2 id="formTitle">Welcome Back!</h2>
+
+    <div class="input-box">
+      <input type="text" placeholder="Username" id="username">
+    </div>
+    <div class="input-box">
+      <input type="password" placeholder="Password" id="password">
+    </div>
+    <button class="btn" onclick="handleForm()">Log In</button>
+
+    <div id="message"></div>
+
+    <div class="toggle-link">
+      <p>Don’t have an account? <a href="#" onclick="toggleRegister()">Register</a></p>
+    </div>
+  </div>
+
+  <script>
+    let isRegister = false;
+
+    function toggleRegister() {
+      const title = document.getElementById('formTitle');
+      const btn = document.querySelector('.btn');
+      const link = document.querySelector('.toggle-link p');
+      const message = document.getElementById('message');
+      message.textContent = '';
+
+      if (!isRegister) {
+        title.textContent = "Create an Account";
+        btn.textContent = "Register";
+        link.innerHTML = 'Already have an account? <a href="#" onclick="toggleRegister()">Log In</a>';
+        isRegister = true;
+      } else {
+        title.textContent = "Welcome Back!";
+        btn.textContent = "Log In";
+        link.innerHTML = 'Don’t have an account? <a href="#" onclick="toggleRegister()">Register</a>';
+        isRegister = false;
+      }
+    }
+
+    function handleForm() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const message = document.getElementById('message');
+
+      message.textContent = '';
+      message.classList.remove('success');
+
+      if (username === "" || password === "") {
+        message.textContent = "Please fill in both username and password.";
+        return;
+      }
+
+      if (isRegister) {
+        if (localStorage.getItem(username)) {
+          message.textContent = "Username already exists!";
+        } else {
+          // Create user object
+          const user = {
+            username: username,
+            password: password,
+            profile: {
+              bio: "",
+              joined: new Date().toLocaleDateString(),
+              avatar: "default-avatar.png"
+            }
+          };
+
+          // Save user
+          localStorage.setItem(username, JSON.stringify(user));
+
+          message.textContent = "Account created successfully! You can now log in.";
+          message.classList.add('success');
+          setTimeout(() => {
+            toggleRegister();
+            message.textContent = '';
+          }, 1500);
+        }
+      } else {
+        const storedUser = localStorage.getItem(username);
+        if (storedUser) {
+          const user = JSON.parse(storedUser);
+          if (user.password === password) {
+            // Save current user session
+            localStorage.setItem("currentUser", username);
+            document.getElementById('loginBox').style.transform = "scale(0.9)";
+            document.getElementById('loginBox').style.opacity = "0";
+            setTimeout(() => {
+              window.location.href = "index (2).html";
+            }, 800);
+          } else {
+            message.textContent = "Incorrect password.";
+          }
+        } else {
+          message.textContent = "You don't have an account.";
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>

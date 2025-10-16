@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Profile - Social Vibes</title>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      color: #333;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 10px 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    nav .menu a {
+      color: #fff;
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    nav .menu a:hover {
+      color: #ffeb3b;
+    }
+
+    main {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    #avatar-container {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    #avatar {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.4);
+      object-fit: cover;
+      margin: 15px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    #avatar:hover {
+      transform: scale(1.05);
+    }
+
+    /* Smooth animated avatar menu beside the picture */
+    .avatar-menu {
+      display: none;
+      flex-direction: column;
+      position: absolute;
+      right: -180px;
+      top: 40%;
+      transform: translateY(-50%) translateX(10px);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      opacity: 0;
+      z-index: 100;
+      transition: all 0.25s ease;
+    }
+
+    .avatar-menu.show {
+      display: flex;
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .avatar-menu button {
+      background: none;
+      border: none;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s;
+      color: #333;
+    }
+
+    .avatar-menu button:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .bio-section {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      display: inline-block;
+      padding: 15px 25px;
+      border-radius: 12px;
+      min-width: 250px;
+    }
+
+    .bio-text {
+      font-size: 1em;
+      cursor: pointer;
+      color: #fff;
+      min-height: 25px;
+    }
+
+    .bio-text[contenteditable="true"] {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 5px 10px;
+      outline: none;
+      color: #000;
+    }
+
+    .placeholder {
+      color: rgba(255, 255, 255, 0.7);
+      font-style: italic;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      flex-direction: column;
+    }
+
+    .modal img {
+      width: 80%;
+      max-width: 400px;
+      border-radius: 15px;
+    }
+
+    .close-btn {
+      margin-top: 15px;
+      background: #ff3b3b;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .avatar-menu {
+        position: static;
+        margin-top: 10px;
+        width: 180px;
+        right: auto;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo" onclick="window.location.href='index.html'">
+      <img src="logo.png" alt="App Logo" style="width:35px;vertical-align:middle;">
+      <span style="color:#fff;font-weight:600;">Social Vibes</span>
+    </div>
+    <div class="menu">
+      <a href="index(1).html">Home</a>
+      <a href="index (3).html">Menu</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <main>
+    <h2 id="usernameDisplay" style="color:white;">Your Profile</h2>
+
+    <div id="avatar-container">
+      <img id="avatar" src="default-avatar.png" alt="User Avatar" onclick="toggleAvatarMenu(event)">
+      <div class="avatar-menu" id="avatarMenu">
+        <button onclick="seeProfilePicture()"> See Profile Picture</button>
+        <button onclick="chooseProfilePicture()"> Choose Profile Picture</button>
+        <button onclick="removeProfilePicture()"> Remove Profile Picture</button>
+      </div>
+    </div>
+
+    <input type="file" id="avatarUpload" accept="image/*">
+
+    <div class="bio-section">
+      <h3 style="color:white;">About Me</h3>
+      <div id="bioText" class="bio-text placeholder">Write about yourself...</div>
+    </div>
+  </main>
+
+  <div id="avatarModal" class="modal">
+    <img id="avatarPreview" src="" alt="Profile Picture">
+    <button class="close-btn" onclick="closeAvatarModal()">Close</button>
+  </div>
+
+  <script>
+    const currentUser = localStorage.getItem("currentUser");
+    const defaultAvatar = "default-avatar.png";
+
+    if (!currentUser) {
+      window.location.href = "login.html";
+    } else {
+      const user = JSON.parse(localStorage.getItem(currentUser));
+
+      document.getElementById("usernameDisplay").textContent = user.username + "'s Profile";
+      document.getElementById("avatar").src = user.profile.avatar || defaultAvatar;
+
+      const bioText = document.getElementById("bioText");
+      if (user.profile.bio && user.profile.bio.trim() !== "") {
+        bioText.textContent = user.profile.bio;
+        bioText.classList.remove("placeholder");
+      }
+
+      const uploadInput = document.getElementById("avatarUpload");
+      uploadInput.addEventListener("change", function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            document.getElementById("avatar").src = ev.target.result;
+            user.profile.avatar = ev.target.result;
+            localStorage.setItem(currentUser, JSON.stringify(user));
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      bioText.addEventListener("click", () => {
+        bioText.setAttribute("contenteditable", "true");
+        bioText.classList.remove("placeholder");
+        if (bioText.textContent === "Write about yourself...") bioText.textContent = "";
+        bioText.focus();
+      });
+
+      bioText.addEventListener("blur", () => {
+        bioText.setAttribute("contenteditable", "false");
+        const newBio = bioText.textContent.trim();
+        if (newBio === "") {
+          bioText.textContent = "Write about yourself...";
+          bioText.classList.add("placeholder");
+        }
+        user.profile.bio = newBio;
+        localStorage.setItem(currentUser, JSON.stringify(user));
+      });
+    }
+
+    function toggleAvatarMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById("avatarMenu");
+      menu.classList.toggle("show");
+    }
+
+    window.addEventListener("click", () => {
+      document.getElementById("avatarMenu").classList.remove("show");
+    });
+
+    function chooseProfilePicture() {
+      document.getElementById("avatarUpload").click();
+    }
+
+    function seeProfilePicture() {
+      const modal = document.getElementById("avatarModal");
+      const avatar = document.getElementById("avatar").src;
+      document.getElementById("avatarPreview").src = avatar;
+      modal.style.display = "flex";
+      document.getElementById("avatarMenu").classList.remove("show");
+    }
+
+    function closeAvatarModal() {
+      document.getElementById("avatarModal").style.display = "none";
+    }
+
+    function removeProfilePicture() {
+      const user = JSON.parse(localStorage.getItem(currentUser));
+      user.profile.avatar = "";
+      localStorage.setItem(currentUser, JSON.stringify(user));
+      document.getElementById("avatar").src = defaultAvatar;
+      document.getElementById("avatarMenu").classList.remove("show");
+    }
+
+    function logout() {
+      localStorage.removeItem("currentUser");
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
